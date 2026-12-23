@@ -1,12 +1,180 @@
 @import 'tailwindcss';
 
+
 @layer base {
+  /* Inter: fonte padrão de todo o texto que NÃO é display */
   body {
-    font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   }
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-bold tracking-tight;
+  /* Títulos correntes (cards, modal, blog): Inter semibold, tracking apertado.
+     Os títulos de marketing usam as classes .text-display* (Anton, caixa alta). */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-semibold tracking-tight;
+    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   }
+}
+
+/* Altura do header fixo como token: usada pelo NavbarWrapper, pelo
+   scroll-padding-top (âncoras nativas) e pelo offset do Lenis/ScrollTrigger. */
+:root {
+  --header-h: 56px;
+}
+@media (min-width: 640px) {
+  :root {
+    --header-h: 64px;
+  }
+}
+html {
+  scroll-padding-top: var(--header-h);
+}
+
+/* ------------------------------------------------------------------ */
+/* Superfícies do navegador                                            */
+/* O que não desenhamos também carrega o design: seleção, cursor, barra */
+/* de rolagem, anel de foco, sublinhado e numerais tabulares saem com   */
+/* o padrão do browser, que não pertence a sistema nenhum.              */
+/* ------------------------------------------------------------------ */
+::selection {
+  background: color-mix(in oklab, var(--color-primary) 22%, transparent);
+  color: var(--color-parchment-text);
+}
+
+:root {
+  caret-color: var(--color-primary);
+  accent-color: var(--color-primary);
+  scrollbar-color: color-mix(in oklab, var(--color-parchment-text) 22%, transparent) transparent;
+  scrollbar-width: thin;
+}
+
+/* Fundo escuro: a seleção precisa de outro par */
+.bg-night ::selection,
+.text-night-text ::selection {
+  background: color-mix(in oklab, var(--color-primary-glow) 30%, transparent);
+  color: #fff;
+}
+
+/* Anel de foco único para todo o site, em vez do contorno do sistema */
+:where(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-control);
+}
+.bg-night :where(a, button, summary, [tabindex]):focus-visible {
+  outline-color: var(--color-primary-glow);
+}
+
+/* Sublinhado de link com folga, em vez de encostar na base das letras */
+a:not([class*='btn-']):not([class*='rounded']) {
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: from-font;
+}
+
+/* Números de interface alinham em coluna */
+:where(time, [data-score], .tabular-nums) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ */
+/* Rodapé                                                               */
+/* ------------------------------------------------------------------ */
+/* Superfície escura, como no rodapé da Rilla. O brilho à esquerda vem da
+   camada de vidro canelado; título e logotipo em branco fecham a página. */
+.site-footer {
+  background: var(--color-night);
+}
+
+/* Cor do texto do header: segue a superfície que está atrás dele. O
+   NavbarWrapper marca data-on-dark="true" quando uma seção com
+   data-nav-surface="dark" cobre o meio do header. Antes da primeira medição
+   (sem o atributo), vale o data-nav-tone da página, para a hero escura não
+   piscar texto escuro. O logotipo segue a mesma regra: azul da marca no
+   claro, branco no escuro. */
+[data-site-header] {
+  --nav-logo: var(--color-brand);
+  --nav-fg: var(--color-parchment-text);
+  --nav-fg-muted: color-mix(in oklab, var(--color-parchment-text) 70%, transparent);
+  --nav-hover-bg: color-mix(in oklab, var(--color-parchment-dark) 60%, transparent);
+}
+[data-site-header][data-on-dark='true'],
+body:has([data-nav-tone='dark']) [data-site-header]:not([data-on-dark]) {
+  --nav-logo: #ffffff;
+  --nav-fg: #ffffff;
+  --nav-fg-muted: rgba(255, 255, 255, 0.78);
+  --nav-hover-bg: rgba(255, 255, 255, 0.1);
+}
+
+/* Header: vidro progressivo. O desfoque é mais forte em cima e some para
+   baixo, sem fundo chapado nem linha, então o conteúdo passa por trás como
+   atrás de um vidro. A camada desce além do header para o degradê ser longo. */
+.nav-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -60%;
+  z-index: -1;
+  pointer-events: none;
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent);
+}
+/* Home, no topo: nada passa por trás do header, e o desfoque borraria a borda
+   de cima da janela azul do hero logo abaixo dele. */
+body:has([data-nav-tint='brand']) [data-site-header][data-scrolled='false'].nav-glass::before {
+  opacity: 0;
+}
+.nav-glass::before {
+  transition: opacity 0.2s ease;
+}
+/* Hero em janela que passa por trás do menu (HeroWindow): no topo da página o
+   menu desce a margem da janela, para ficar com respiro dentro dela; ao rolar,
+   volta a encostar no topo da tela. */
+[data-site-header] {
+  transition-property: transform, top;
+}
+body:has(#hero-section[data-nav-tone='dark']) [data-site-header][data-scrolled='false'] {
+  top: 0.75rem;
+}
+@media (min-width: 768px) {
+  body:has(#hero-section[data-nav-tone='dark']) [data-site-header][data-scrolled='false'] {
+    top: 1.25rem;
+  }
+}
+/* Header recolhido (rolando para baixo): as camadas de vidro descem além dele e
+   deixavam uma faixa borrada no topo da tela. Somem junto com o header. */
+[data-site-header][data-hidden='true'].nav-glass::before,
+[data-site-header][data-hidden='true'].nav-glass::after {
+  opacity: 0;
+}
+[data-site-header][data-hidden='true'] .btn {
+  box-shadow: none;
+}
+[data-site-header][data-scrolled='true'].nav-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 -40%;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--color-parchment) 55%, transparent), transparent);
+}
+[data-site-header][data-scrolled='true'][data-on-dark='true'].nav-glass::after {
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--color-night) 45%, transparent), transparent);
+}
+/* Sobre o hero azul da home (data-nav-tint="brand"): o degradê sai do mesmo
+   azul, sem o quase preto. */
+[data-site-header][data-scrolled='true'][data-nav-tint='brand'].nav-glass::after {
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--color-night) 55%, transparent), transparent);
+}
+
+/* Marca única: o vermelho do Perfecting Field em todas as páginas (sem temas
+   por página). Superfícies escuras em grafite; o gradiente vivo fica só em
+   luz, brilho e títulos grandes; botões usam --gradient-brand (AA com branco). */
+.bg-field-gradient {
+  background: var(--gradient-field);
 }
 
 @utility container {
@@ -16,6 +184,12 @@
   padding-left: 1.5rem;
   padding-right: 1.5rem;
 }
+@media (min-width: 640px) {
+  .container {
+    padding-left: 1.75rem;
+    padding-right: 1.75rem;
+  }
+}
 @media (min-width: 768px) {
   .container {
     padding-left: 2rem;
@@ -23,18 +197,23 @@
   }
 }
 
-@theme {
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  /* Display do hero (Anton, carregada em app/layout.tsx) */
-  --font-display: var(--font-anton), Impact, 'Arial Narrow', sans-serif;
+@custom-variant dark (&:where(.dark, .dark *));
 
-  /* Fundos claros */
+@theme {
+  /* Inter como sans padrão (corpo/UI). Display: Anton (condensada pesada,
+     caixa alta, como a Druk Condensed da Rilla). Rótulos: Archivo com largura variável. */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-anton), Impact, 'Arial Narrow', sans-serif;
+  --font-label: var(--font-archivo), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Light theme: fundos com contraste claro */
   --color-parchment: #ffffff;
   --color-parchment-mid: #f9f9f9;
-  --color-parchment-dark: #f4f4f2;
-  --color-parchment-darker: #ececea;
+  --color-parchment-dark: #f9f9f9;
+  --color-parchment-darker: #f7f7f7;
+  /* Texto sobre fundos claros */
   --color-parchment-text: #1e1c24;
-
+  /* Legado (evitar uso em fundos; preferir parchment-*) */
   --color-ink: #1e1c24;
   --color-ink-soft: #2a2735;
   --color-ink-muted: #3a3850;
@@ -42,131 +221,435 @@
   --color-chalk-muted: #7a778e;
   --color-citrine: #c4a83a;
 
-  /* Superfície escura (grafite do app de campo) */
-  --color-night: #1f1f1f;
-  --color-night-raised: #2a2a2a;
-  --color-night-text: #ffffff;
-  --color-night-muted: #b8b8b8;
+  /* Marca: os mesmos tons do app Perfecting Field e da /coaching-de-campo que
+     está no ar (apps/mobile/src/theme/tokens.ts): laranja #FF8025, hover #F2622A,
+     brilho #FFB08A, e o degradê do app nos botões (--gradient-field). Texto branco
+     sobre o laranja fica abaixo de AA (2,5 a 4,0), como no app e na página no ar. */
+  --color-primary: #ff8025;
+  --color-primary-hover: #f2622a;
+  /* Brilho e acento sobre o grafite */
+  --color-primary-glow: #ffb08a;
+  /* Vermelho para texto pequeno no claro (tags): 5,18 no branco, 4,83 no #f7f7f7 */
+  --color-primary-text: #c2410c;
+  /* Logotipo: grafite no claro (no escuro o header usa branco) */
+  --color-brand: #1f1f1f;
+  /* Botões: o degradê do app (igual a --gradient-field) */
+  --gradient-brand: linear-gradient(135deg, #e8432a 0%, #f2622a 50%, #ff8025 100%);
+  --gradient-field: linear-gradient(135deg, #e8432a 0%, #f2622a 50%, #ff8025 100%);
 
-  /* Marca */
-  --color-primary: #e8451e;
-  --color-primary-hover: #c2360f;
-  --color-primary-glow: #ff8025;
-  --color-brand: #e8451e;
-
+  /* Secondary button (ex.: "Como funciona", Login na navbar ao scroll) — borda suave, fundo claro */
   --color-btn-secondary-border: rgba(0, 0, 0, 0.12);
   --color-btn-secondary-border-dark: rgba(255, 255, 255, 0.2);
 
+  /* Legacy compat */
   --color-bg: #ffffff;
   --color-surface: #ffffff;
   --color-text: #0c0b10;
   --color-text-secondary: #3a3850;
   --color-text-muted: #7a778e;
   --color-border: rgba(0, 0, 0, 0.08);
+  --color-border-accent: color-mix(in oklab, var(--color-primary) 30%, transparent);
   --color-black: #0c0b10;
   --color-white: #fff;
+  --color-framework: #000;
 
+  /* Acento (atenção, itens em desenvolvimento, faixa intermediária) */
+  --color-amber-50: #fff8e8;
+  --color-amber-100: #ffedc4;
+  --color-amber-300: #f7cc6e;
+  --color-amber-400: #f0b23a;
+  --color-amber-500: #dc9a1c;
+  --color-amber-600: #b27a0f;
+  --color-amber-700: #855909;
+
+  /* Faixas de desempenho (rubricas e barras), proporcionais à escala */
+  --color-band-green: #1f7a4c;
+  --color-band-green-soft: #dff3e8;
+  --color-band-amber: #dc9a1c;
+  --color-band-amber-soft: #fbefd2;
+  --color-band-red: #c63c30;
+  --color-band-red-soft: #fbe3e0;
+
+  /* Superfícies escuras (hero, rodapé, Como funciona): o grafite do app */
+  --color-night: #1f1f1f;
+  --color-night-soft: #2a2a2a;
+  --color-night-raised: #353535;
+  --color-night-border: #363636;
+  --color-night-text: #ffffff;
+  --color-night-muted: #b8b8b8;
+
+  /* Coaching de campo: paleta do app Perfecting Field (poc-voice, theme/tokens.ts).
+     Grafite, cinzas e um laranja só, com gradiente nos pontos de ação. */
+  --color-field: #1f1f1f;
+  --color-field-surface: #2a2a2a;
+  --color-field-raised: #353535;
+  --color-field-border: #363636;
+  --color-field-text: #ffffff;
+  --color-field-muted: #b8b8b8;
+  --color-field-subtle: #8c8c8c;
+  --color-field-primary: #ff8025;
+  --color-field-deep: #e8432a;
+  --color-field-success: #4ade80;
+
+  /* Shadows (legado) */
   --shadow-card: 0 2px 24px rgba(0, 0, 0, 0.12);
   --shadow-card-dark: 0 4px 32px rgba(0, 0, 0, 0.4);
-  --shadow-glow: 0 0 40px rgba(232, 69, 30, 0.25);
+  --shadow-glow: 0 0 40px color-mix(in oklab, var(--color-primary) 25%, transparent);
   --shadow-layer: 0 35px 60px -15px rgba(0, 0, 0, 0.3);
 
-  /* Raios — `rounded-card` depende deste token (config JS não é lido em Tailwind v4) */
-  --radius-card: 12px;
-  --radius-frame: 24px;
+  /* Elevação em camadas neutra: a cor fica só no acento, nunca na sombra */
+  --shadow-elev-1: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.07);
+  --shadow-elev-2: 0 2px 4px rgba(15, 23, 42, 0.04), 0 10px 24px -8px rgba(15, 23, 42, 0.16);
+  --shadow-elev-3: 0 4px 8px rgba(15, 23, 42, 0.04), 0 28px 56px -18px rgba(15, 23, 42, 0.24);
+  --shadow-elev-night: 0 30px 60px -20px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
 
+  /* Raios hierárquicos, na grade de 8px (4px só em chip mínimo). Escala do site:
+     4, 8, 12, 16, 24 e full. Quadros e tiles: 16px no celular, 24px a partir do
+     md (ver components/scenes/Frame). Moldura externa maior, internos menores. */
+  --radius-frame: 24px;
+  --radius-panel: 12px;
+  --radius-control: 8px;
+
+  /* Movimento */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --default-transition-duration: 250ms;
 }
 
+:root {
+  --dur-fast: 200ms;
+  --dur-base: 400ms;
+  --dur-slow: 700ms;
+}
+
+
 /* ------------------------------------------------------------------ */
-/* Botões                                                              */
+/* Botões: o design system do site. Sempre `btn` + uma variante + um    */
+/* tamanho, e nada de cor, altura, raio ou peso escrito no componente.  */
+/*   Variantes: primary (o CTA, um por bloco), secondary (fundo claro), */
+/*              ghost (vazado, sobre azul ou escuro).                   */
+/*   Tamanhos (grade de 8px): sm 32px (header, tabela), md 40px (cards),*/
+/*              lg 48px (CTA de página e formulários).                  */
+/* Em @layer components: utilitários do componente (w-full, hidden,     */
+/* mt-*) continuam valendo por cima.                                    */
 /* ------------------------------------------------------------------ */
-@property --btn-primary-angle {
+@layer components {
+  .btn {
+    --btn-ring: var(--color-primary);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.25s ease,
+      color 0.2s ease;
+  }
+  .btn:hover {
+    text-decoration: none;
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn:focus-visible {
+    outline: 2px solid var(--btn-ring);
+    outline-offset: 2px;
+  }
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-sm {
+    height: 2rem;
+    padding: 0 1rem;
+    font-size: 0.8125rem;
+  }
+  .btn-md {
+    height: 2.5rem;
+    padding: 0 1rem;
+    font-size: 0.875rem;
+  }
+  .btn-lg {
+    height: 3rem;
+    padding: 0 1.5rem;
+    font-size: 1rem;
+  }
+
+  /* Primary: o vermelho da marca em gradiente (AA com texto branco), fio de luz
+     no topo, borda clara fina e sombra quente; no hover um brilho atravessa. */
+  .btn-primary {
+    --btn-fill: var(--gradient-brand);
+    --btn-shadow: 0 8px 24px -8px rgba(232, 67, 42, 0.45);
+    background: var(--btn-fill);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.18);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      var(--btn-shadow);
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.22) 50%, transparent 70%);
+    transform: translateX(-110%);
+  }
+  .btn-primary:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.34),
+      var(--btn-shadow);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .btn-primary:hover::after {
+      transform: translateX(110%);
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+
+  /* Secondary: fundo claro, borda neutra */
+  .btn-secondary {
+    background: #fff;
+    color: var(--color-parchment-text);
+    border-color: var(--color-btn-secondary-border);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  }
+  .btn-secondary:hover {
+    color: var(--color-parchment-text);
+    background: var(--color-parchment-mid);
+    border-color: rgba(0, 0, 0, 0.2);
+  }
+
+  /* Ghost: vazado branco, sobre o azul da marca ou superfícies escuras */
+  .btn-ghost {
+    --btn-ring: #fff;
+    background: transparent;
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.24);
+  }
+  .btn-ghost:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.36);
+  }
+}
+
+/* Degradê do app Perfecting Field (apps/mobile/src/theme/tokens.ts,
+   gradients.primary: 135deg #E8432A -> #F2622A -> #FF8025). Fundo dos pontos de
+   destaque: cartaz "Treine" e o verso "Com a Perfecting" dos cartões do problema.
+   Texto branco por cima, como no app. */
+@utility bg-blaze {
+  background-color: #f2622a;
+  background-image: var(--gradient-field);
+}
+
+/* Sobre superfícies escuras o anel de foco é branco */
+[data-nav-surface='dark'] .btn,
+.site-footer .btn {
+  --btn-ring: #fff;
+}
+
+
+/* Vidro fosco atrás de um bloco que fica sobre o vidro canelado (hero da home):
+   a onda que passa por trás do bloco desfoca em vez de sumir. A camada vaza 48px
+   além do bloco e as bordas se dissolvem nos quatro lados (máscaras cruzadas),
+   sem quina nem linha. O pai precisa de position. */
+.fx-blur-behind::before {
+  content: '';
+  position: absolute;
+  inset: -48px;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent),
+    linear-gradient(to bottom, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent),
+    linear-gradient(to bottom, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+  mask-composite: intersect;
+}
+
+/* Ranhuras sutis por cima do vidro canelado, no hero da home: o shader acende
+   só as laterais e o meio ficava chapado. Orgânico, não uma grade fixa:
+   - ranhuras de 22px (a largura das do vidro, alinhadas pela borda da janela);
+   - duas faixas longas de luz e sombra com períodos que não se repetem juntos
+     (154px e 286px), então cada grupo de ranhuras tem um tom;
+   - máscara de manchas suaves espalhadas pela área toda, com spots quase vazios
+     entre elas, que derivam devagar. Sem movimento com prefers-reduced-motion. */
+.flute-ribs {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0px,
+      rgba(255, 255, 255, 0.03) 15px,
+      rgba(255, 255, 255, 0.055) 19px,
+      rgba(0, 0, 0, 0.16) 21px,
+      rgba(255, 255, 255, 0) 22px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0px,
+      rgba(255, 255, 255, 0.035) 60px,
+      rgba(255, 255, 255, 0) 154px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0.14) 120px,
+      rgba(0, 0, 0, 0) 286px
+    );
+  -webkit-mask-image:
+    radial-gradient(34% 42% at 18% 16%, #000, transparent 72%),
+    radial-gradient(28% 36% at 62% 10%, rgba(0, 0, 0, 0.75), transparent 72%),
+    radial-gradient(30% 40% at 90% 34%, rgba(0, 0, 0, 0.6), transparent 72%),
+    radial-gradient(26% 34% at 44% 52%, rgba(0, 0, 0, 0.55), transparent 72%),
+    radial-gradient(32% 40% at 10% 78%, rgba(0, 0, 0, 0.7), transparent 72%),
+    radial-gradient(34% 42% at 58% 90%, #000, transparent 72%),
+    radial-gradient(24% 32% at 86% 84%, rgba(0, 0, 0, 0.65), transparent 72%);
+  mask-image:
+    radial-gradient(34% 42% at 18% 16%, #000, transparent 72%),
+    radial-gradient(28% 36% at 62% 10%, rgba(0, 0, 0, 0.75), transparent 72%),
+    radial-gradient(30% 40% at 90% 34%, rgba(0, 0, 0, 0.6), transparent 72%),
+    radial-gradient(26% 34% at 44% 52%, rgba(0, 0, 0, 0.55), transparent 72%),
+    radial-gradient(32% 40% at 10% 78%, rgba(0, 0, 0, 0.7), transparent 72%),
+    radial-gradient(34% 42% at 58% 90%, #000, transparent 72%),
+    radial-gradient(24% 32% at 86% 84%, rgba(0, 0, 0, 0.65), transparent 72%);
+  -webkit-mask-size: 130% 130%;
+  mask-size: 130% 130%;
+  -webkit-mask-position: 0% 0%;
+  mask-position: 0% 0%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flute-ribs {
+    animation: flute-ribs-drift 48s ease-in-out infinite alternate;
+  }
+}
+@keyframes flute-ribs-drift {
+  from {
+    -webkit-mask-position: 0% 0%;
+    mask-position: 0% 0%;
+  }
+  to {
+    -webkit-mask-position: 100% 100%;
+    mask-position: 100% 100%;
+  }
+}
+
+/* Borda de vidro em volta da janela do app sobre o azul (hero da home): vidro
+   fosco bem transparente, com um fio de luz na borda. Cantos concêntricos: o
+   raio de fora é o respiro mais o raio da janela (--r: 12px no SceneStage), e o
+   fio é sombra interna, não border, para não somar 1px ao respiro.
+   4 + 12 = 16px no celular, 12 + 12 = 24px a partir do md. */
+.glass-bezel {
+  --bezel-pad: 4px;
+  --bezel-inner-r: 12px;
+  padding: var(--bezel-pad);
+  border-radius: calc(var(--bezel-pad) + var(--bezel-inner-r));
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+}
+@media (min-width: 768px) {
+  .glass-bezel {
+    --bezel-pad: 12px;
+  }
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Pricing: animated gradient border for the highlighted plan card     */
+/* ------------------------------------------------------------------ */
+@property --pricing-highlight-angle {
   syntax: '<angle>';
-  initial-value: 167deg;
+  initial-value: 0deg;
   inherits: false;
 }
 
-.btn-primary {
-  --btn-primary-angle: 167deg;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(var(--btn-primary-angle, 135deg), var(--color-primary-glow) 0%, var(--color-primary) 50%, var(--color-primary-hover) 100%);
-  color: #fff;
-  text-decoration: none;
-  font-weight: 600;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  border-radius: 0.5rem;
-  box-shadow:
-    0 2px 12px rgba(232, 69, 30, 0.35),
-    0 0 0 1px rgba(255, 255, 255, 0.08) inset;
-  transition: --btn-primary-angle 0.6s ease, box-shadow 0.25s ease, border-color 0.2s ease, transform 0.15s ease;
-}
-.btn-primary:hover {
-  --btn-primary-angle: 315deg;
-  color: #fff;
-  box-shadow:
-    0 8px 28px rgba(232, 69, 30, 0.5),
-    0 0 0 1px rgba(255, 255, 255, 0.15) inset;
-  border-color: rgba(255, 255, 255, 0.5);
-}
-.btn-primary:active {
-  transform: scale(0.98);
+.pricing-highlight-border {
+  --pricing-highlight-angle: 0deg;
+  background: conic-gradient(
+    from var(--pricing-highlight-angle),
+    var(--color-primary),
+    var(--color-primary-glow),
+    var(--color-primary-hover),
+    var(--color-primary)
+  );
 }
 
-.btn-secondary {
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: #fff;
-  color: var(--color-parchment-text);
-  font-weight: 600;
-  text-decoration: none;
-  border: 1px solid var(--color-btn-secondary-border);
-  border-radius: 0.5rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-}
-.btn-secondary:hover {
-  border-color: rgba(0, 0, 0, 0.2);
-  background: var(--color-parchment-mid);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+@media (prefers-reduced-motion: no-preference) {
+  .pricing-highlight-border {
+    animation: pricing-highlight-spin 6s linear infinite;
+  }
 }
 
-/* Texto com gradiente da marca */
+@keyframes pricing-highlight-spin {
+  to {
+    --pricing-highlight-angle: 360deg;
+  }
+}
+
+
+/* Text with primary gradient (hero emphasis) — Figma ~170deg */
 .text-gradient-primary {
-  background: linear-gradient(170deg, var(--color-primary-glow) 0%, var(--color-primary) 50%, var(--color-primary-hover) 100%);
+  font-family: inherit;
+  background: linear-gradient(
+    170deg,
+    var(--color-primary-glow) 0%,
+    var(--color-primary) 50%,
+    var(--color-primary-hover) 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-.text-gradient-stat {
-  background: linear-gradient(147deg, var(--color-primary-glow) 0%, var(--color-primary) 50%, var(--color-primary-hover) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+
 
 /* ------------------------------------------------------------------ */
-/* Inputs                                                              */
+/* Form inputs — mesmo sistema visual (modal Agendar, formulários)      */
 /* ------------------------------------------------------------------ */
 .input-field {
   appearance: none;
   -webkit-appearance: none;
   width: 100%;
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   line-height: 1.4;
   color: var(--color-parchment-text);
   background: var(--color-parchment);
   border: 1px solid var(--color-btn-secondary-border);
   border-radius: 0.5rem;
-  padding: 0.7rem 1rem;
+  padding: 0.625rem 1rem;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
 }
 .input-field::placeholder {
   color: var(--color-chalk-muted);
@@ -177,8 +660,26 @@
 .input-field:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(232, 69, 30, 0.15);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 18%, transparent);
 }
+.input-field:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Select: seta customizada (remove seta nativa) */
+select.input-field {
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%231E1C24' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 12px;
+}
+select.input-field option {
+  color: var(--color-parchment-text);
+  background: var(--color-parchment);
+}
+
 .label-field {
   font-size: 0.875rem;
   font-weight: 500;
@@ -187,9 +688,236 @@
   display: block;
 }
 
+
 /* ------------------------------------------------------------------ */
-/* Grain overlay                                                       */
+/* Grain overlay utility — add class="grain" to any positioned element */
 /* ------------------------------------------------------------------ */
+/* Recorte arredondado que vale também no Safari do iOS. Lá, overflow:hidden +
+   border-radius não corta filhos com camada própria (canvas WebGL, filter,
+   backdrop-filter, transform ou opacity animados): os cantos saem retos. O
+   clip-path corta tudo, inclusive essas camadas. O raio vem de --r, para o
+   border-radius e o clip-path andarem juntos (ex.: [--r:16px] md:[--r:24px]).
+   O clip-path também corta a sombra do próprio elemento: a sombra vai no pai. */
+.clip-round {
+  border-radius: var(--r, 16px);
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-clip-path: inset(0 round var(--r, 16px));
+  clip-path: inset(0 round var(--r, 16px));
+}
+
+/* Fundo das janelas do app no "Como funciona": luzes do azul da marca que
+   se fundem no azul-papel, com ruído fino por cima. As manchas são bem maiores
+   que o card e caem devagar até o fundo, sobrepostas e desfocadas de verdade
+   (filter) numa camada maior que o card, para não lerem como bolas. Quatro
+   composições, uma por bloco. */
+.blur-spots {
+  background-color: color-mix(in oklab, var(--color-primary-glow) 8%, white);
+  position: relative;
+  isolation: isolate;
+}
+.blur-spots::before {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  z-index: -1;
+  filter: blur(40px);
+  background-repeat: no-repeat;
+}
+.blur-spots-1::before {
+  background-image:
+    radial-gradient(60% 55% at 22% 24%, color-mix(in oklab, var(--color-primary-glow) 46%, white) 0%, color-mix(in oklab, var(--color-primary-glow) 22%, white) 45%, transparent 85%),
+    radial-gradient(50% 45% at 68% 92%, color-mix(in oklab, var(--color-primary-glow) 25%, white) 0%, transparent 85%),
+    radial-gradient(45% 40% at 90% 36%, color-mix(in oklab, var(--color-primary-glow) 12%, white) 0%, transparent 85%);
+}
+.blur-spots-2::before {
+  background-image:
+    radial-gradient(62% 58% at 78% 26%, color-mix(in oklab, var(--color-primary-glow) 42%, white) 0%, color-mix(in oklab, var(--color-primary-glow) 20%, white) 48%, transparent 85%),
+    radial-gradient(52% 48% at 20% 86%, color-mix(in oklab, var(--color-primary-glow) 32%, white) 0%, transparent 85%),
+    radial-gradient(40% 36% at 48% 10%, color-mix(in oklab, var(--color-primary-glow) 10%, white) 0%, transparent 85%);
+}
+.blur-spots-3::before {
+  background-image:
+    radial-gradient(58% 52% at 50% 96%, color-mix(in oklab, var(--color-primary-glow) 48%, white) 0%, color-mix(in oklab, var(--color-primary-glow) 23%, white) 46%, transparent 85%),
+    radial-gradient(48% 44% at 18% 18%, color-mix(in oklab, var(--color-primary-glow) 19%, white) 0%, transparent 85%),
+    radial-gradient(44% 40% at 88% 14%, color-mix(in oklab, var(--color-primary-glow) 28%, white) 0%, transparent 85%);
+}
+.blur-spots-4::before {
+  background-image:
+    radial-gradient(60% 54% at 84% 84%, color-mix(in oklab, var(--color-primary-glow) 38%, white) 0%, color-mix(in oklab, var(--color-primary-glow) 19%, white) 48%, transparent 85%),
+    radial-gradient(54% 50% at 24% 12%, color-mix(in oklab, var(--color-primary-glow) 31%, white) 0%, transparent 85%),
+    radial-gradient(42% 38% at 62% 48%, color-mix(in oklab, var(--color-primary-glow) 9%, white) 0%, transparent 85%);
+}
+
+/* Cartão "Com a Perfecting": o azul da marca cheio, com luzes mais escuras e
+   mais claras que se fundem, a mesma linguagem do quadro do hero. */
+.blur-spots-brand {
+  background-color: var(--color-primary);
+  position: relative;
+  isolation: isolate;
+}
+.blur-spots-brand::before {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  z-index: -1;
+  filter: blur(40px);
+  background-image:
+    radial-gradient(60% 58% at 14% 92%, var(--color-primary-hover) 0%, transparent 85%),
+    radial-gradient(52% 50% at 90% 10%, color-mix(in oklab, var(--color-primary-glow) 30%, var(--color-primary)) 0%, transparent 85%),
+    radial-gradient(40% 40% at 60% 50%, color-mix(in oklab, white 10%, var(--color-primary)) 0%, transparent 85%);
+}
+.blur-spots-brand.grain-light::after {
+  opacity: 0.2;
+  mix-blend-mode: soft-light;
+}
+
+/* Cena parada: nenhuma animação CSS; cada peça já no estado final. O medidor
+   de voz fica com as pílulas do meio acesas, como num instante da fala. */
+.scene-still *,
+.scene-still *::before,
+.scene-still *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.scene-still .scene-pill:nth-child(n + 6):nth-child(-n + 15) {
+  background: var(--color-primary);
+}
+
+/* Painel do comprador na chamada: um pêssego claro e um lilás bem leve, quentes
+   e complementares ao azul. Fica claro o bastante para o texto cinza ler bem. */
+.call-panel-warm {
+  background-color: #fbfaf9;
+  isolation: isolate;
+}
+.call-panel-warm::before {
+  content: '';
+  position: absolute;
+  inset: -25%;
+  z-index: -1;
+  filter: blur(40px);
+  background-repeat: no-repeat;
+  background-image:
+    radial-gradient(52% 46% at 70% 82%, #fbe3d4 0%, transparent 80%),
+    radial-gradient(46% 42% at 26% 20%, #ece6f8 0%, transparent 80%),
+    radial-gradient(36% 34% at 86% 18%, #fdf0e6 0%, transparent 80%);
+}
+
+/* Ponte para o campo: círculos concêntricos que respiram atrás do vendedor, a
+   voz em barras laranja e o anel do roteiro cumprido se preenchendo. */
+.field-ring {
+  animation: field-ring 4.8s ease-in-out infinite;
+}
+@keyframes field-ring {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.03);
+  }
+}
+.field-bar {
+  transform-origin: center;
+  animation: field-bar 2s ease-in-out infinite;
+}
+@keyframes field-bar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  40% {
+    transform: scaleY(1);
+  }
+  70% {
+    transform: scaleY(0.55);
+  }
+}
+.field-progress {
+  animation: field-progress 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+}
+@keyframes field-progress {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .field-ring,
+  .field-bar,
+  .field-progress {
+    animation: none;
+  }
+}
+
+/* Caixas do "Como funciona": flutuação lenta, cada uma no próprio período. */
+/* Respiração das caixas flutuantes: ±2px, bem devagar, quase imperceptível. */
+.step-float {
+  animation: step-float var(--float-s, 8s) ease-in-out infinite alternate;
+}
+@keyframes step-float {
+  from {
+    transform: translateY(-2px);
+  }
+  to {
+    transform: translateY(2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .step-float {
+    animation: none;
+  }
+}
+
+/* Ruído fino sobre fundo claro, para dar corpo às manchas desfocadas. */
+.grain-light::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+  opacity: 0.16;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+/* FAQ: o <details> abre e fecha com transição de altura e fade. Navegadores
+   com `interpolate-size` animam a altura real; os outros só o fade. */
+.faq-details {
+  interpolate-size: allow-keywords;
+}
+.faq-details::details-content {
+  block-size: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    block-size 0.4s var(--ease-out-expo),
+    opacity 0.3s ease,
+    content-visibility 0.4s allow-discrete;
+}
+.faq-details[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+.faq-icon-v {
+  transition: transform 0.3s var(--ease-out-expo);
+}
+.faq-details[open] .faq-icon-v {
+  transform: translateX(-50%) scaleY(0);
+}
+/* Nos cartões o traço já se centraliza pela propriedade translate (Tailwind v4) */
+.faq-card[open] .faq-icon-v {
+  transform: scaleY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq-details::details-content,
+  .faq-icon-v {
+    transition: none;
+  }
+}
+
 .grain::after {
   content: '';
   position: absolute;
@@ -197,78 +925,357 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 200px 200px;
-  opacity: 0.04;
+  opacity: 0.045;
   pointer-events: none;
   z-index: 1;
   mix-blend-mode: overlay;
 }
 
 /* ------------------------------------------------------------------ */
-/* Tipografia utilitária — todos os títulos em Manrope (font-sans)     */
+/* Animations                                                           */
 /* ------------------------------------------------------------------ */
-/* H1 do hero: Anton em caixa alta, ~40px no mobile e ~136px no desktop
-   (mesma escala do hero de /coaching-de-campo no site). Só o hero usa. */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Letra que fica em pé a partir da linha de base: o giro do logotipo do rodapé
+   (FooterMotion, rotateX -90 → 0), aqui na entrada do título do hero da home. */
+@keyframes letterStand {
+  from {
+    opacity: 0;
+    transform: rotateX(-90deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.letter-stand {
+  display: inline-block;
+  transform-origin: 50% 88%;
+  backface-visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .letter-stand {
+    animation: letterStand 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .animate-fade-up {
+    animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .animate-fade-up-delay-1 {
+    animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  }
+  .animate-fade-up-delay-2 {
+    animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+  }
+  .animate-fade-up-delay-3 {
+    animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+  }
+  .animate-fade-up-delay-4 {
+    animation: fadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
+  }
+  .animate-fade-in {
+    animation: fadeIn 1s ease both;
+  }
+  .animate-scale-in {
+    animation: scaleIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+}
+
+/* ------------------------------------------------------------------ */
+/* Dialog — modais de contato (demonstração e sob consulta)            */
+/* ------------------------------------------------------------------ */
+dialog.lead-modal[open] {
+  display: flex;
+  flex-direction: column;
+  border: none;
+}
+
+dialog.lead-modal::backdrop {
+  background: rgba(12, 11, 18, 0.5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* ---- Entrance ---- */
+@keyframes modal-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes backdrop-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---- Exit ---- */
+@keyframes modal-fade-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+}
+@keyframes backdrop-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Open (default) */
+  dialog.lead-modal[open]:not(.is-closing) {
+    animation: modal-fade-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  dialog.lead-modal[open]:not(.is-closing)::backdrop {
+    animation: backdrop-fade-in 0.4s ease both;
+  }
+
+  /* Closing */
+  dialog.lead-modal[open].is-closing {
+    animation: modal-fade-out 0.32s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  dialog.lead-modal[open].is-closing::backdrop {
+    animation: backdrop-fade-out 0.32s ease both;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Typography utilities                                                  */
+/* ------------------------------------------------------------------ */
+/* Display: Anton, condensada pesada, caixa alta, entrelinha apertada (efeito Druk
+   Condensed da Rilla). Um único peso: font-synthesis none evita negrito falso. */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+
+/* H1 de hero: ~52px no mobile, ~136px no desktop.
+   Escala de referência: a Druk Condensed da Rilla roda o H1 perto de 9vw com
+   entrelinha de 81%. Anton tem altura de x parecida, então a proporção segue. */
 .text-display {
   font-family: var(--font-display);
   font-weight: 400;
   font-synthesis: none;
   text-transform: uppercase;
-  font-size: clamp(2.5rem, 0.44rem + 8.95vw, 8.5rem);
+  font-size: clamp(2.625rem, 0.44rem + 8.95vw, 8.5rem);
   line-height: 0.9;
   letter-spacing: -0.02em;
 }
-.text-display-sm {
-  font-family: var(--font-sans);
-  font-size: clamp(32px, 4.5vw, 52px);
+
+/* H1 da home: 3 linhas fixas, a mais larga é "TRANSFORME ROTINA" (7.3em).
+   Entrelinha 1.08, não a 0.9 da .text-display: o acento de "PREVISÍVEL" subia
+   em "EM" (ver .text-display-sm).
+   Mobile e tablet: a linha mais larga ocupa a largura útil do container, até
+   1.5× o H2 da home (no tablet a largura sozinha passava de 2× o H2). */
+.text-display-hero {
+  font-size: max(2.25rem, min((100vw - 4rem) / 7.8, var(--display-home-h2) * 1.5));
   line-height: 1.08;
-  letter-spacing: -0.025em;
-  font-weight: 800;
 }
-.text-stat {
+
+/* Desktop: 20% acima do H2 de seção da home (--display-home-h2). A coluna de
+   texto acompanha a largura do título (~690px em 1440) e fica meio a meio com os
+   cards. O min() com a altura segura CTAs e logos na primeira dobra em janelas
+   baixas: 3 linhas (3.24em) + ~25rem do resto da coluna e do respiro da seção. */
+@media (min-width: 1024px) {
+  .text-display-hero {
+    font-size: clamp(3.5rem, min(var(--display-home-h2) * 1.2, (100svh - 25rem) / 3.24), 6.25rem);
+  }
+}
+
+/* H2 de seção e H1 de páginas internas: ~40px a ~104px.
+   Entrelinha 1.08, não 0.9: na Anton a caixa alta ocupa 0.86em e o acento sobe
+   até 1.10em. Com 0.9 o til e o crase da segunda linha entram na letra de cima
+   e somem ("BALCÃO" lia "BALCAO", "À VISTA" colava em "TIME"). */
+.text-display-sm {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  font-size: clamp(2.5rem, 1.25rem + 5.6vw, 6.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+/* H2 de seção da home: ~80% da .text-display-sm no desktop (~80px em 1440), para
+   o H1 da hero ficar acima sem desequilibrar a hero. Usar junto com .text-display-sm. */
+:root {
+  /* Teto de 64px: nenhum título de seção passa do H1 do hero (76px) */
+  --display-home-h2: clamp(2.25rem, 1rem + 3.4vw, 4rem);
+}
+/* Degraus abaixo do H2 da home, para seções de apoio (para quem: 48px; perguntas: 40px) */
+.text-display-tier3 {
+  font-size: clamp(2rem, 1rem + 2.4vw, 3rem);
+}
+.text-display-tier4 {
+  font-size: clamp(1.875rem, 1rem + 1.8vw, 2.5rem);
+}
+/* Títulos de seção da home desde 24/11/2026: maiores (até 88px); a entrada é a
+   do StandTitle (ver .rise-*). */
+.text-display-home-lg {
+  font-size: clamp(2.5rem, 1rem + 5vw, 5.5rem);
+  line-height: 1.08;
+}
+.text-display-home {
+  font-size: var(--display-home-h2);
+  /* 1.12: num título de várias linhas o acento da caixa alta (Ó, É) não encosta na linha de cima */
+  line-height: 1.12;
+}
+
+/* Títulos de display menores (blocos internos, CTA do rodapé): ~32px a ~68px */
+.text-display-xs {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  font-size: clamp(2rem, 1.25rem + 3.4vw, 4.25rem);
+  /* mesma razão da .text-display-sm: acento de caixa alta precisa de 1.08 */
+  line-height: 1.08;
+  letter-spacing: 0.02em;
+}
+
+/* Título longo em sans (post do blog): caixa alta condensada não serve para 80 caracteres */
+.text-heading-lg {
   font-family: var(--font-sans);
-  font-size: clamp(2.25rem, 6vw, 3.75rem);
-  line-height: 1;
-  letter-spacing: -0.03em;
-  font-weight: 700;
+  font-weight: 600;
+  font-size: clamp(1.75rem, 1.25rem + 2.2vw, 2.75rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+/* Rótulo em Archivo largo (papel da Druk Wide na Rilla): pequeno, caixa alta, tracking largo */
+.font-label {
+  font-family: var(--font-label);
+  font-stretch: 112%;
+  font-weight: 600;
+  /* 12px é o piso de legibilidade para texto funcional */
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
 }
 
 /* ------------------------------------------------------------------ */
-/* Hero: bloco laranja do título e faixas que correm                   */
+/* Image hover zoom                                                     */
 /* ------------------------------------------------------------------ */
-.bg-field-gradient {
-  background: linear-gradient(135deg, #e8432a 0%, #f2622a 50%, #ff8025 100%);
+.img-zoom {
+  overflow: hidden;
+}
+.img-zoom img {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.img-zoom:hover img {
+  transform: scale(1.06);
 }
 
-/* Faixa de fotos: a trilha leva as fotos duplicadas e anda -50%, um período
-   exato, então a emenda do loop não aparece. Só CSS, sem JS. */
+/* ------------------------------------------------------------------ */
+/* Waveform + progress animations (ValuePropSection)                   */
+/* ------------------------------------------------------------------ */
+@keyframes waveBar {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes progressFill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: var(--progress-target);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-wave-bar {
+    animation: waveBar 1.2s ease-in-out infinite;
+    transform-origin: bottom;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Carrossel de fotos do hero de /coaching-de-campo                    */
+/* A trilha leva as fotos duplicadas e anda -50%: um período exato,    */
+/* então a emenda do loop não aparece. Só CSS, sem JS.                 */
+/* ------------------------------------------------------------------ */
 .campo-marquee {
   /* As pontas derretem no fundo escuro em vez de cortarem a foto. */
   -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
   mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
 }
+
 @keyframes campoMarquee {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(-50%, 0, 0); }
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
-/* Faixa de logos: mesma lógica, velocidade por --marquee-dur. */
-@keyframes marqueeX {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(-50%, 0, 0); }
-}
+
 @media (prefers-reduced-motion: no-preference) {
   .campo-marquee-track {
     animation: campoMarquee 72s linear infinite;
     will-change: transform;
   }
-  .marquee-track {
-    animation: marqueeX var(--marquee-dur, 40s) linear infinite;
-    will-change: transform;
-  }
 }
-/* Paradas, as faixas continuam exploráveis na horizontal. */
+
+/* Parado, a faixa continua explorável na horizontal. */
 @media (prefers-reduced-motion: reduce) {
-  .campo-marquee,
-  .marquee {
+  .campo-marquee {
     overflow-x: auto;
     scrollbar-width: thin;
     scrollbar-color: color-mix(in oklab, var(--color-primary-glow) 45%, transparent) transparent;
@@ -276,19 +1283,861 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Fallback de animação (reduced-motion / antes do GSAP)              */
+/* Cards do "Como funciona" de /coaching-de-campo                      */
+/* A luz segue o cursor por --mx/--my (SpotlightCard). ::before é o    */
+/* brilho interno; ::after é a borda que acende, recortada por máscara */
+/* para sobrar só o anel de 1px.                                       */
 /* ------------------------------------------------------------------ */
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(28px); }
-  to   { opacity: 1; transform: none; }
+.spotlight-card::before,
+.spotlight-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out-expo);
 }
-@media (prefers-reduced-motion: reduce) {
-  /* Garante visibilidade total sem JS de animação */
-  [data-anim] { opacity: 1 !important; transform: none !important; }
+
+.spotlight-card::before {
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in oklab, var(--color-primary-glow) 12%, transparent),
+    transparent 60%
+  );
+}
+
+.spotlight-card::after {
+  z-index: 1;
+  padding: 1px;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in oklab, var(--color-primary-glow) 60%, transparent),
+    transparent 70%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+@media (hover: hover) {
+  .spotlight-card:hover::before,
+  .spotlight-card:hover::after {
+    opacity: 1;
+  }
+}
+
+.hiw-fade-x {
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+
+/* Some em direção ao canto inferior direito, como se o visual surgisse de
+ * lá para dentro do card. */
+.hiw-fade-br {
+  mask-image: linear-gradient(to bottom right, #000 30%, transparent 92%);
+}
+
+.hiw-bar {
+  transform-origin: center;
+}
+
+.hiw-timer {
+  -webkit-text-stroke: 1.5px color-mix(in oklab, var(--color-primary-glow) 55%, transparent);
+  transition: transform var(--dur-slow) var(--ease-out-expo);
+}
+
+/* Estado final por padrão (toque e movimento reduzido): nota 8/12 e agenda
+ * marcada. Com hover disponível, o card começa um passo antes e completa no
+ * hover. */
+.hiw-score-a,
+.hiw-check-off {
+  display: none;
+}
+
+@media (hover: hover) {
+  .hiw-score-a,
+  .hiw-check-off {
+    display: inline-flex;
+  }
+  .hiw-score-b,
+  .hiw-check-on {
+    display: none;
+  }
+  .hiw-item-pending {
+    color: color-mix(in oklab, var(--color-night-text) 40%, transparent);
+    transition: color var(--dur-base) var(--ease-out-expo);
+  }
+  .group:hover .hiw-score-a,
+  .group:hover .hiw-check-off {
+    display: none;
+  }
+  .group:hover .hiw-score-b,
+  .group:hover .hiw-check-on {
+    display: inline-flex;
+  }
+  .group:hover .hiw-item-pending {
+    color: color-mix(in oklab, var(--color-night-text) 85%, transparent);
+  }
+  .group:hover .hiw-timer {
+    transform: translateY(-8px);
+  }
+}
+
+@media (hover: none) {
+  .hiw-item-pending {
+    color: color-mix(in oklab, var(--color-night-text) 85%, transparent);
+  }
+}
+
+@keyframes hiwBreathe {
+  50% {
+    transform: scaleY(0.45);
+  }
+}
+
+@keyframes hiwRecPulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .group:hover .hiw-bar {
+    animation: hiwBreathe 0.9s ease-in-out infinite;
+  }
+  .group:hover .hiw-rec-dot {
+    animation: hiwRecPulse 1.2s ease-in-out infinite;
+  }
 }
 
 /* ------------------------------------------------------------------ */
-/* Modal WhatsApp                                                      */
+/* Prose — corpo dos posts vindos do Perfecting OS (markdown)          */
+/* Tailwind v4: o plugin @tailwindcss/typography não lê o @theme.      */
+/* Ligamos os tokens do site às custom properties --tw-prose-* que o   */
+/* próprio plugin consome, senão o texto sai na escala cinza padrão.   */
+/* Os títulos herdam a Inter semibold do @layer base.                  */
+/* ------------------------------------------------------------------ */
+.prose-perfecting {
+  --tw-prose-body: color-mix(in oklab, var(--color-parchment-text) 75%, transparent);
+  --tw-prose-headings: var(--color-parchment-text);
+  --tw-prose-lead: color-mix(in oklab, var(--color-parchment-text) 70%, transparent);
+  /* texto pequeno sobre claro usa o laranja escuro (contraste AA) */
+  --tw-prose-links: var(--color-primary-text);
+  --tw-prose-bold: var(--color-parchment-text);
+  --tw-prose-counters: var(--color-chalk-muted);
+  --tw-prose-bullets: color-mix(in oklab, var(--color-primary) 35%, transparent);
+  --tw-prose-hr: var(--color-border);
+  --tw-prose-quotes: var(--color-parchment-text);
+  --tw-prose-quote-borders: var(--color-primary);
+  --tw-prose-captions: var(--color-chalk-muted);
+  --tw-prose-code: var(--color-parchment-text);
+  --tw-prose-pre-code: var(--color-chalk);
+  --tw-prose-pre-bg: var(--color-ink);
+  --tw-prose-th-borders: var(--color-border);
+  --tw-prose-td-borders: var(--color-border);
+}
+.prose-perfecting :where(a):hover {
+  color: var(--color-primary-hover);
+}
+.prose-perfecting :where(img) {
+  border-radius: 0.75rem;
+}
+/* Tabelas do GFM não devem estourar o container no mobile. */
+.prose-perfecting :where(table) {
+  display: block;
+  overflow-x: auto;
+}
+/* Palavra sem espaço — URL colada crua, hash, nome de arquivo — não tem onde  */
+/* quebrar e vazaria para fora da coluna, criando scroll horizontal na página. */
+/* `anywhere` só entra em ação quando não há oportunidade normal de quebra, e  */
+/* por isso não afeta o entrelinhamento do texto comum.                        */
+.prose-perfecting :where(h1, h2, h3, h4, h5, h6, p, li, blockquote, dd, dt, figcaption) {
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------ */
+/* Honeypot do funil: fora da tela, mas ainda um campo real.           */
+/* Não usar display:none/hidden (bots ignoram) nem sr-only (o oposto   */
+/* do que queremos: exporia o campo a leitores de tela).               */
+/* ------------------------------------------------------------------ */
+.honeypot-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------------ */
+/* Cenas do produto (components/scenes)                                */
+/* Cada classe tem o estado FINAL como base e a animação só no `from`: */
+/* com redução de movimento a cena aparece pronta, sem nada pela metade. */
+/* ------------------------------------------------------------------ */
+.scene-fill {
+  transform-origin: left;
+  animation: scene-fill 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes scene-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.scene-progress-y {
+  transform-origin: top;
+  animation-name: scene-progress-y;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@keyframes scene-progress-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.scene-progress {
+  transform-origin: left;
+  animation-name: scene-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@keyframes scene-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.scene-wave {
+  transform-origin: center;
+  animation: scene-wave 1.1s ease-in-out infinite;
+}
+@keyframes scene-wave {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.scene-blink {
+  animation: scene-blink 1.4s ease-in-out infinite;
+}
+@keyframes scene-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.scene-pop {
+  animation: scene-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes scene-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+.scene-rise {
+  animation: scene-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes scene-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em);
+  }
+}
+
+.scene-mark {
+  background-color: color-mix(in oklab, var(--color-primary) 16%, transparent);
+  animation: scene-mark 0.8s ease both;
+}
+@keyframes scene-mark {
+  from {
+    background-color: transparent;
+  }
+}
+
+.scene-slide {
+  transform: translateX(200%);
+  animation: scene-slide 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes scene-slide {
+  from {
+    transform: translateX(0);
+  }
+}
+
+.scene-cell {
+  animation: scene-cell 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes scene-cell {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.scene-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: scene-draw 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes scene-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.scene-cursor {
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: -0.15em;
+  background: currentColor;
+  animation: scene-blink 0.9s steps(2, end) infinite;
+}
+
+.scene-select {
+  animation: scene-select 0.4s ease both;
+}
+@keyframes scene-select {
+  from {
+    background-color: transparent;
+    border-color: rgba(0, 0, 0, 0.08);
+    color: #525252;
+    font-weight: 400;
+  }
+}
+
+.scene-toggle {
+  position: relative;
+  display: inline-block;
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  animation: scene-toggle 0.35s ease both;
+}
+.scene-toggle::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 14px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  animation: scene-knob 0.35s ease both;
+  animation-delay: inherit;
+}
+@keyframes scene-toggle {
+  from {
+    background: #d4d4d4;
+  }
+}
+@keyframes scene-knob {
+  from {
+    left: 2px;
+  }
+}
+
+.scene-pill {
+  animation: scene-pill 2.4s ease-in-out infinite;
+}
+/* Fala: picos de altura própria (--peak), quedas rápidas e pausas no meio. */
+@keyframes scene-pill {
+  0%,
+  100% {
+    background: #e5e5e5;
+    transform: scaleY(0.45);
+  }
+  18% {
+    background: var(--color-primary);
+    transform: scaleY(var(--peak, 1));
+  }
+  32% {
+    background: color-mix(in oklab, var(--color-primary) 55%, #e5e5e5);
+    transform: scaleY(calc(var(--peak, 1) * 0.6));
+  }
+  48% {
+    background: var(--color-primary);
+    transform: scaleY(calc(var(--peak, 1) * 0.9));
+  }
+  62% {
+    background: #e5e5e5;
+    transform: scaleY(0.4);
+  }
+}
+
+.scene-ring::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--color-primary);
+  opacity: 0;
+  animation: scene-ring 2.4s ease-out infinite;
+}
+@keyframes scene-ring {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+.scene-press {
+  animation: scene-press 0.5s ease 2.6s both;
+}
+@keyframes scene-press {
+  50% {
+    transform: scale(0.96);
+    filter: brightness(1.1);
+  }
+}
+
+.scene-ellipsis::after {
+  content: '';
+  display: inline-block;
+  width: 1.2em;
+  text-align: left;
+  animation: scene-ellipsis 1.2s steps(4, end) infinite;
+}
+@keyframes scene-ellipsis {
+  0% {
+    content: '';
+  }
+  25% {
+    content: '.';
+  }
+  50% {
+    content: '..';
+  }
+  75% {
+    content: '...';
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-fill,
+  .scene-wave,
+  .scene-blink,
+  .scene-pop,
+  .scene-rise,
+  .scene-mark,
+  .scene-slide,
+  .scene-cell,
+  .scene-draw,
+  .scene-press,
+  .scene-pill,
+  .scene-ring::before,
+  .scene-toggle,
+  .scene-toggle::after,
+  .scene-select,
+  .scene-cursor,
+  .scene-ellipsis::after {
+    animation: none;
+  }
+}
+
+
+/*
+ * Cenas do app nos cartões de "Como funciona" da home (HowItWorksScenes): a onda
+ * da voz na gravação e o ponto do "Gravando". Com movimento reduzido ficam parados.
+ */
+@keyframes waveLevel {
+  50% {
+    transform: scaleY(0.35);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wave-level {
+    animation: waveLevel 0.9s ease-in-out infinite;
+  }
+  .wave-rec-dot {
+    animation: hiwRecPulse 1.2s ease-in-out infinite;
+  }
+}
+
+/*
+ * Títulos de seção da home (StandTitle). `.rise-line` é o recorte de cada linha
+ * (com folga em cima e embaixo para os acentos da caixa alta) e `.rise-text` é o
+ * texto, que sobe de trás dele. O texto é pintado por dois fundos recortados na
+ * letra: a faixa de luz que atravessa uma vez e, por baixo, a cor do título, um
+ * pouco mais clara só no canto de cima.
+ */
+.rise-line {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.1em;
+  margin-block: -0.1em;
+}
+.rise-text {
+  display: block;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-repeat: no-repeat;
+  background-size:
+    250% 100%,
+    100% 100%;
+  background-position:
+    -150% 0,
+    0 0;
+}
+.rise-light .rise-text {
+  background-image:
+    linear-gradient(100deg, transparent 42%, rgba(255, 255, 255, 0.75) 50%, transparent 58%),
+    linear-gradient(160deg, #6f6d7c 0%, #1e1c24 26%);
+}
+.rise-dark .rise-text {
+  background-image:
+    linear-gradient(100deg, transparent 42%, #ffffff 50%, transparent 58%),
+    linear-gradient(160deg, #ffffff 0%, #ffffff 18%, #cfcfcf 60%);
+}
+@keyframes riseSheen {
+  from {
+    background-position:
+      250% 0,
+      0 0;
+  }
+  to {
+    background-position:
+      -150% 0,
+      0 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rise-text {
+    transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: riseSheen 1.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  /* Espera fora da tela: escondido atrás do recorte; ao sair do estado, sobe e a luz passa */
+  [data-rise='wait'] .rise-text {
+    transform: translateY(110%);
+    transition: none;
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Versões espelhadas da Rilla (25/11/2026): a home (rilla.com) e      */
+/* /lab/home-2 (legacy.rilla.com).                                     */
+/* ------------------------------------------------------------------ */
+
+/* Título gigante (GiantTitle): Anton em caixa alta, cada linha na largura do
+   container. Entrelinha 0.92 como os da Rilla; o respiro de cima segura os
+   acentos da caixa alta (É, Ã). */
+.giant-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.92;
+  text-align: center;
+}
+.giant-title-line {
+  display: block;
+  padding-top: 0.08em;
+  white-space: nowrap;
+  /* Perspectiva da linha inteira: as letras tombadas convergem para o mesmo ponto, como na Rilla */
+  perspective: 9em;
+  perspective-origin: 50% 0%;
+}
+/* Palavra de entrada do título com troca: escondida até o movimento trazê-la */
+.giant-title [data-giant-swap-char] {
+  opacity: 0;
+}
+
+/* Degradê do app no tom que passa AA com texto branco pequeno (#D93A1F -> #C2410C):
+   selos, versos dos cartões, textos sobre laranja. O degradê vivo (bg-blaze) fica
+   para áreas sem texto pequeno. */
+/* Laranja dos cartões com um leve volume: um toque de luz no canto de cima, a
+   base um pouco mais escura e um fio de luz na borda (o branco segue AA). */
+@utility bg-blaze-aa {
+  background-color: #c2410c;
+  background-image:
+    radial-gradient(80% 60% at 15% 0%, rgba(255, 128, 37, 0.1) 0%, transparent 65%),
+    linear-gradient(165deg, #cf3a1c 0%, #c2410c 60%, #b63d0b 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* Selo em caixa alta, como o "3 SIMPLE STEPS" da Rilla */
+.rilla-chip {
+  display: inline-block;
+  padding: 0.375rem 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #fff;
+  background-color: #cf3d1b;
+  background-image: linear-gradient(135deg, #d93a1f 0%, #c2410c 100%);
+}
+@media (min-width: 1024px) {
+  .rilla-chip {
+    font-size: 1rem;
+  }
+}
+
+/* Faixa que corre sem parar (logos, fotos). A trilha leva o conteúdo duas vezes
+   e anda metade dela; --marquee-dur controla a velocidade e .marquee-reverse
+   inverte o sentido. Para no hover só onde pedido (.marquee-pause). */
+@keyframes marqueeX {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .marquee-track {
+    animation: marqueeX var(--marquee-dur, 40s) linear infinite;
+    will-change: transform;
+  }
+  .marquee-reverse .marquee-track {
+    animation-direction: reverse;
+  }
+  .marquee-pause:hover .marquee-track {
+    animation-play-state: paused;
+  }
+}
+/* Parada, a faixa continua explorável na horizontal */
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+  }
+}
+
+/* Cartão que vira (superpoderes): frente e verso em 3D, cada face esconde o
+   próprio verso. O perspective fica no pai; a frente não corta o conteúdo
+   (a joia sai da moldura no hover), por isso o recorte vive numa camada
+   interna (.flip-clip), nunca no elemento com preserve-3d. */
+.flip-card {
+  perspective: 1600px;
+}
+.flip-inner {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.flip-card[data-flipped='true'] .flip-inner {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-back {
+  transform: rotateY(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .flip-inner {
+    transition: none;
+  }
+}
+
+/* Legacy: fotos em preto e branco, como as da Rilla legacy */
+.photo-bw {
+  filter: grayscale(1) contrast(1.05);
+}
+
+/* Sublinhado do trecho de destaque (hero e citação da legacy) */
+.legacy-underline {
+  /* Linha no degradê do app (sublinhado comum não aceita degradê) */
+  padding-bottom: 0.18em;
+  background-image: linear-gradient(90deg, #e8432a, #f2622a, #ff8025);
+  background-size: 100% 2px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+}
+
+/* Títulos da versão legacy: Archivo na largura máxima (125%), como os títulos
+   largos da legacy.rilla.com */
+.legacy-display {
+  font-family: var(--font-label);
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+/* Cartões dos passos (StepCards): a foto toma o cartão no hover; no toque, com
+   data-open. O nome do passo sobe de baixo ao entrar na tela, como na Rilla. */
+.step-card[data-open='true'] .step-photo {
+  opacity: 1;
+}
+.step-card[data-open='true'] .step-object {
+  opacity: 0;
+}
+@media (hover: hover) {
+  .step-card:hover .step-photo {
+    opacity: 1;
+  }
+  .step-card:hover .step-object {
+    opacity: 0;
+  }
+}
+@keyframes stepTitleIn {
+  from {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .step-title {
+      animation: stepTitleIn linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 35%;
+    }
+  }
+}
+
+/* Hero de ponta a ponta (RillaHero, data-hero-bleed): sem janela, o header não
+   desce a margem dela; fica colado no topo como no resto do site. */
+body:has(#hero-section[data-hero-bleed]) [data-site-header][data-scrolled='false'] {
+  top: 0;
+}
+
+/* Abertura do hero da home (RillaHero), como a da rilla.com: tela preta com o
+   título no laranja da marca e as duas linhas juntas; o véu some revelando o
+   vidro, o título passa do degradê do app para o branco e as linhas se afastam enquanto a faixa de fotos
+   abre entre elas. Depois entram subtítulo, e-mail e logos (animationDelay no
+   componente). Com movimento reduzido, nada disso: a página já abre pronta. */
+.hero-intro-veil {
+  display: none;
+}
+.hero-intro-strip {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-intro-veil {
+    display: block;
+    animation: heroIntroVeil 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.95s both;
+  }
+  /* O degradê do app fica recortado nas letras; a tinta branca começa transparente
+     (mostra o degradê) e cobre as letras quando o vidro aparece. */
+  .hero-intro-title {
+    background-image: linear-gradient(90deg, #e8432a 0%, #f2622a 50%, #ff8025 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation:
+      heroIntroIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both,
+      heroIntroColor 0.35s ease 1.05s both;
+  }
+  .hero-intro-strip {
+    animation: heroIntroStrip 0.95s cubic-bezier(0.7, 0, 0.2, 1) 0.95s both;
+  }
+  .hero-intro-strip .marquee-track {
+    animation-delay: 0.95s;
+  }
+}
+@keyframes heroIntroVeil {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes heroIntroIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes heroIntroColor {
+  from {
+    -webkit-text-fill-color: transparent;
+  }
+  to {
+    -webkit-text-fill-color: #ffffff;
+  }
+}
+@keyframes heroIntroStrip {
+  from {
+    height: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    opacity: 0.4;
+  }
+}
+
+/* Degradê do app no texto (pedido do usuário em 25/11/2026: no lugar do laranja
+   chapado #FF8025, que ficava fraco). `.text-blaze`: texto corrido, links e
+   palavras; a cor de reserva (sublinhado, ícones) é o meio do degradê.
+   `.giant-blaze`: títulos gigantes letra por letra (cada letra gira sozinha,
+   então o degradê é vertical, igual em todas e contínuo na linha). */
+.text-blaze {
+  color: #f2622a;
+  background-image: linear-gradient(90deg, #e8432a 0%, #f2622a 50%, #ff8025 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.giant-blaze .giant-char {
+  background-image: linear-gradient(180deg, #ff8025 0%, #f2622a 45%, #e8432a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  /* O recorte do degradê acaba na caixa da letra: o respiro em cima segura o acento (À, Ê) */
+  padding-top: 0.22em;
+  margin-top: -0.22em;
+}
+/* Faixas e pontos no degradê */
+@utility bg-blaze-v {
+  background-color: #f2622a;
+  background-image: linear-gradient(180deg, #ff8025 0%, #e8432a 100%);
+}
+
+/* Legacy: as fotos que na Rilla são vídeos respiram devagar (zoom e deslocamento
+   lentos em vaivém). Sem nada com movimento reduzido. */
+@keyframes legacyKenBurns {
+  from {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.14) translate3d(-2.5%, -1.5%, 0);
+  }
+}
+@keyframes legacyBreathe {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .legacy-kenburns {
+    animation: legacyKenBurns 22s ease-in-out infinite alternate;
+  }
+  .legacy-breathe {
+    animation: legacyBreathe 12s ease-in-out infinite alternate;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Modal de demonstração (WhatsAppModal)                                                      */
 /* ------------------------------------------------------------------ */
 dialog#whatsapp-modal {
   margin: auto;
@@ -323,49 +2172,5 @@ dialog#whatsapp-modal::backdrop {
   }
   dialog#whatsapp-modal[open].is-closing > div {
     animation: modal-fade-out 0.32s cubic-bezier(0.4, 0, 0.2, 1) both;
-  }
-}
-
-/* ------------------------------------------------------------------ */
-/* Sugestão da IA (seção do gestor): borda de luz girando + halo       */
-/* ------------------------------------------------------------------ */
-@property --moment-glow-angle {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: false;
-}
-.moment-glow {
-  isolation: isolate;
-}
-.moment-glow::before,
-.moment-glow::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: -2px;
-  border-radius: inherit;
-  background: conic-gradient(
-    from var(--moment-glow-angle),
-    #ff8025,
-    #ffd2b0 25%,
-    #e8432a 50%,
-    #ffb08a 75%,
-    #ff8025
-  );
-}
-.moment-glow::after {
-  inset: -6px;
-  filter: blur(16px);
-  opacity: 0.55;
-}
-@keyframes momentGlowSpin {
-  to {
-    --moment-glow-angle: 360deg;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .moment-glow::before,
-  .moment-glow::after {
-    animation: momentGlowSpin 4s linear infinite;
   }
 }

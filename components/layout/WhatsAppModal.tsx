@@ -132,7 +132,7 @@ export default function WhatsAppModal() {
               <button
                 type="button"
                 onClick={closeGracefully}
-                className="btn-primary mt-5 h-11 w-full px-6 text-sm"
+                className="btn btn-primary btn-md mt-5 w-full"
               >
                 Fechar
               </button>
@@ -197,7 +197,7 @@ export default function WhatsAppModal() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="btn-primary mt-1 h-12 px-6 text-sm disabled:cursor-not-allowed disabled:opacity-60"
+                className="btn btn-primary btn-md mt-1 w-full disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting ? 'Enviando...' : 'Solicitar demonstração'}
               </button>

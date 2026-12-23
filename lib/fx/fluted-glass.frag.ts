@@ -30,6 +30,11 @@ uniform vec2 uSides;
 uniform float uMirror;
 /** amplitude das parciais da onda: 0 deixa só o contorno liso */
 uniform float uWave;
+/**
+ * 0 luz nas laterais; acima de 0, uma onda só, de lado a lado, nessa fração da altura.
+ * Negativo põe a linha acima da borda de cima: sobra só a luz escorrendo pelas ranhuras.
+ */
+uniform float uHorizon;
 uniform float uDpr;
 
 out vec4 fragColor;
@@ -69,6 +74,21 @@ float waveLine(float x, float U, float V, float A, float seed) {
     + 0.25 * sin(k * 9.3 - seed * 1.7 - t * 3.1)
     + 0.35 * (noise(vec2(k * 3.0 + seed * 5.0, t)) - 0.5);
   return V * 0.3 + A * (0.14 * contour + 0.05 * partials * uWave);
+}
+
+/**
+ * Desvio vertical, em pixels, da onda que cruza a largura inteira (modo horizonte).
+ * A amplitude cresce e cai ao longo da linha, como uma fala em rajadas.
+ */
+float horizonLine(float x, float W, float A, float seed) {
+  float t = uTime * 0.15;
+  float k = x / W;
+  float bursts = 0.2 + 0.8 * smoothstep(0.25, 0.8, noise(vec2(k * 6.0 + seed, t * 0.5)));
+  float partials =
+      0.5 * sin(k * 13.0 + seed + t * 2.0)
+    + 0.3 * sin(k * 29.0 - seed * 1.7 - t * 3.1)
+    + 0.5 * (noise(vec2(k * 18.0 + seed * 5.0, t)) - 0.5);
+  return A * 0.16 * partials * bursts * uWave;
 }
 
 /** Linha luminosa com a cortina de luz escorrendo para baixo dela. */
@@ -133,10 +153,22 @@ void main() {
     sideLight(vec2(sizePx.x - sx, mix(P - y, y, uMirror)), U, V, A, 4.3, glowR, waveR);
   }
 
+  // Modo horizonte: a mesma linha de som, deitada de lado a lado, com um eco abaixo.
+  float waveH = 0.0;
+  if (uHorizon != 0.0) {
+    float base = uHorizon * sizePx.y;
+    waveH = lightLine(px.y - base - horizonLine(sx, sizePx.x, A, 1.3), A, V, 0.07);
+    // O eco só entra quando a linha está à vista; com ela fora da borda, ele apareceria sozinho.
+    if (uHorizon > 0.0) {
+      float lineEcho = lightLine(px.y - base - A * 0.2 - horizonLine(sx * 1.07 + 90.0, sizePx.x, A, 4.0), A, V, 0.05);
+      waveH += lineEcho * 0.35;
+    }
+  }
+
   // cada ranhura deixa passar um pouco mais ou menos luz
   float flute = 0.8 + 0.4 * hash(vec2(cell, 7.1));
   float glow = (glowL * uSides.x + glowR * uSides.y) * uStrength;
-  float wave = (waveL * uSides.x + waveR * uSides.y) * uStrength * flute;
+  float wave = (waveL * uSides.x + waveR * uSides.y + waveH) * uStrength * flute;
 
   vec3 color = uBg;
   color = mix(color, uColorB, clamp(glow * 0.75, 0.0, 1.0));

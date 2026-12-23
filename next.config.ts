@@ -17,7 +17,12 @@ const nextConfig: NextConfig = {
     ]
   },
   experimental: {
-    optimizePackageImports: ['gsap'],
+    optimizePackageImports: ['gsap', 'lenis'],
+  },
+  images: {
+    qualities: [75, 80, 90],
+    deviceSizes: [640, 828, 1080, 1920, 2560],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
   },
 }
 

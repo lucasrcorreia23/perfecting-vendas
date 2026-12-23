@@ -20,6 +20,7 @@ const UNIFORMS = [
   'uSides',
   'uMirror',
   'uWave',
+  'uHorizon',
   'uDpr',
 ] as const
 
@@ -40,6 +41,12 @@ export type FlutedGlassProps = {
    * na horizontal fica na mesma altura
    */
   mirror?: 'diagonal' | 'horizontal'
+  /**
+   * Onda única de lado a lado, na fração da altura indicada (0 a 1), no lugar da
+   * luz das laterais. É a variação usada fora do hero. Um valor negativo deixa a
+   * linha acima da borda: aparecem só as ranhuras, com a luz escorrendo do topo.
+   */
+  horizon?: number
   /** amplitude das parciais da onda de luz; 0 deixa só o contorno liso */
   wave?: number
   /** deriva lenta dos focos de luz; ignorada com prefers-reduced-motion */
@@ -59,13 +66,14 @@ const MAX_DPR = 1.5
  * um frame e para.
  */
 export default function FlutedGlass({
-  palette = 'field',
+  palette = 'dark',
   fluteWidth = 24,
   strength = 1,
   grain = 0.06,
   focus = 'edges',
   sides,
   mirror = 'diagonal',
+  horizon,
   wave = 1,
   animate = false,
   className = '',
@@ -75,8 +83,9 @@ export default function FlutedGlass({
   const [near, setNear] = useState(false)
   const tone = FLUTED_PALETTES[palette]
   // Números soltos nas dependências: um objeto novo a cada render recriaria o programa.
-  const left = sides?.left ?? FOCUS_SIDES[focus][0]
-  const right = sides?.right ?? FOCUS_SIDES[focus][1]
+  // No modo horizonte as laterais ficam apagadas, a não ser que venham explícitas.
+  const left = sides?.left ?? (horizon ? 0 : FOCUS_SIDES[focus][0])
+  const right = sides?.right ?? (horizon ? 0 : FOCUS_SIDES[focus][1])
 
   // Contexto WebGL e compilação do shader só perto da tela. No rodapé, criar tudo
   // na hidratação disputava a GPU com a primeira pintura da página no mobile.
@@ -140,6 +149,7 @@ export default function FlutedGlass({
       gl.uniform2f(uniforms.uSides, left, right)
       gl.uniform1f(uniforms.uMirror, mirror === 'horizontal' ? 1 : 0)
       gl.uniform1f(uniforms.uWave, wave)
+      gl.uniform1f(uniforms.uHorizon, horizon ?? 0)
       gl.uniform1f(uniforms.uDpr, dpr)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
       setReady(true)
@@ -206,7 +216,7 @@ export default function FlutedGlass({
       gl.deleteProgram(program)
       gl.deleteVertexArray(vao)
     }
-  }, [near, tone, fluteWidth, strength, grain, focus, left, right, mirror, wave, animate])
+  }, [near, tone, fluteWidth, strength, grain, focus, left, right, mirror, wave, horizon, animate])
 
   const {crest, seam, glow} = tone.css
   // Focos dos cantos no fallback, na mesma posição e intensidade do shader.
@@ -249,6 +259,13 @@ export default function FlutedGlass({
           WebkitMaskImage: centerMask,
         }}
       />
+      {/* Fallback do modo horizonte: uma faixa de luz na altura da onda */}
+      {horizon ? (
+        <div
+          className="absolute inset-x-0 h-[18%]"
+          style={{top: `${horizon * 100}%`, background: `linear-gradient(to bottom, ${glow}, transparent)`}}
+        />
+      ) : null}
       {/* Canvas entra por cima quando o shader está pronto */}
       <canvas
         ref={canvasRef}
@@ -256,7 +273,7 @@ export default function FlutedGlass({
           ready ? 'opacity-100' : 'opacity-0'
         }`}
       />
-      <div className="grain absolute inset-0" />
+      {palette !== 'light' && palette !== 'mist' && <div className="grain absolute inset-0" />}
     </div>
   )
 }
