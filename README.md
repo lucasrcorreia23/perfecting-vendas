@@ -1,6 +1,6 @@
-# LP de Vendas — Perfecting
+# LP do app presencial — Perfecting
 
-Landing page de vendas (Next.js 16 + Tailwind v4 + GSAP) seguindo a identidade visual do site Perfecting. Projeto **independente** do `lp-perfecting`.
+Landing page do app presencial de coaching da Perfecting (o vendedor grava o atendimento cara a cara pelo celular; o gestor orienta pelo trecho da conversa). Next.js 16 + Tailwind v4 + GSAP, com o acento laranja e o grafite do app. Projeto **independente** do `lp-perfecting`.
 
 ## Rodar
 
@@ -21,32 +21,34 @@ npm run type-check
 
 ## Estrutura
 
-- `app/page.tsx` — monta as 8 seções na ordem da copy.
-- `components/sections/*` — Hero, Audience, HowItHelps, **Comparison (pin)**, **Steps (pin)**, Pitch, Faq, FinalCta.
+- `app/page.tsx` — monta as 11 seções: Hero, Comparison (o problema), Solution (gestor/vendedor), Steps (como funciona), Manager (painel web do gestor), Crm, Features, Trust, Audience, Faq, FinalCta.
+- `components/sections/*` — uma seção por arquivo, com a copy dentro. **Comparison** e **Steps** são pinadas no desktop.
+- `lib/brand.ts` — nome e rótulos do produto em um lugar só.
+- `components/ui/Logo.tsx` — logotipo do Header e do Footer (ver "Logotipo" abaixo).
+- `components/ui/PhoneFrame.tsx` — moldura de celular com as telas reais do app (`public/app`). `HeroPhone.tsx` ficou sem uso depois que o hero passou ao formato da `/coaching-de-campo`.
+- `components/fx/FlutedGlass.tsx`, `components/ui/HighlightTitle.tsx`, `PhotoMarquee.tsx`, `PartnersStrip.tsx` — peças do hero (vidro canelado, título com bloco laranja, faixa de fotos e faixa de logos), portadas do `lp-perfecting`.
 - `components/providers/SmoothScrollProvider.tsx` — motor de scroll suave + parallax (`data-speed`).
 - `components/anim/*` — `Reveal` (fade-up on-scroll), `SplitHeading` (SplitText por palavra).
-- `components/ui/*` — `CtaButton`, `AnimatedCounter`, `PlatformMock`, `SectionLabel`.
-- `components/layout/*` — `Header` (announcement bar + navbar), `Footer`, `WhatsAppModal`.
+- `components/ui/*` — `CtaButton`, `SectionLabel`, `Logo`, `PhoneFrame`, `HeroPhone`.
+- `components/layout/*` — `Header` (navbar em vidro escuro, um CTA), `Footer`, `WhatsAppModal`.
 - `lib/whatsapp.ts` — número e montagem do deeplink. `lib/gsap.ts` — registro dos plugins.
 
 ## CTAs → WhatsApp
 
-Todos os botões "Agendar uma demonstração" abrem um modal que coleta nome/empresa/telefone e leva ao WhatsApp **+55 48 99924-7580** (`lib/whatsapp.ts`). Para trocar o número, edite `WHATSAPP_NUMBER`.
+Os botões "Agendar uma demonstração" abrem o modal de demonstração. O botão "Falar no WhatsApp" do rodapé leva ao WhatsApp **+55 48 99918-6496** (`lib/whatsapp.ts`). Para trocar o número, edite `WHATSAPP_NUMBER`.
 
 ## Animações
 
-- Cinematográficas no desktop (seções 3 e 4 são **pinadas** com scroll-storytelling).
+- Cinematográficas no desktop (as seções do problema e de como funciona são **pinadas** com scroll-storytelling).
 - Em telas `<1024px` o pin é desativado (reveals em stagger).
 - `prefers-reduced-motion: reduce` desliga o ScrollSmoother e as timelines — conteúdo estático e legível.
 
-## Asset do hero (placeholder)
+## Logotipo
 
-O bloco visual do hero/seção 2 usa o componente **`PlatformMock`** (mock animado em CSS) no lugar do "GIF de alguém treinando com IA". Para usar o material real:
+O `Logo` usa `public/brand/logon.svg`. O lettering do arquivo é branco, então ele só funciona em fundo escuro: por isso a navbar e o rodapé são escuros.
 
-1. Coloque o arquivo em `public/media/` (ex.: `hero.mp4` ou `hero.gif`).
-2. Em `components/sections/HeroSection.tsx` e `HowItHelpsSection.tsx`, troque `<PlatformMock />` por um `<video>` / `<Image>` apontando para o asset.
+## Copy e imagens
 
-## Ajustes de copy aplicados
-
-- **Seção 3 (comparação):** o 1º item veio corrompido no texto original; foi reconstruído como par coerente (`Vendedor aprende no cliente real…` / `Vendedor pratica antes…`). Revise em `components/sections/ComparisonSection.tsx`.
-- **Seção 6 (FAQ):** a copy não trazia as perguntas; foram reaproveitadas 9 perguntas aderentes ao produto. Edite em `components/sections/FaqSection.tsx`.
+- A copy vem do conteúdo já validado do produto de campo (`lp-perfecting-campo/frontend/content/coaching-de-campo.ts`). Regras de lá que valem aqui: "conversas elegíveis" (nunca "todas"), sem "nota/score", sem promessa de conformidade com a LGPD, app só para Android por enquanto.
+- `public/app/*` — telas reais do app. `public/segmentos/*` e `public/images/campo/*` — fotos de venda presencial (créditos em `public/segmentos/CREDITOS.md` e `public/images/campo/CREDITOS.md`). `public/partners/*` — logos da faixa do hero.
+- Sem números de resultado: não há métricas confirmadas do app presencial.

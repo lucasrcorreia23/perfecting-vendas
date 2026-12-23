@@ -45,7 +45,11 @@ export default function SmoothScrollProvider({children}: {children: React.ReactN
             const target = document.querySelector(hash)
             if (!target) return
             e.preventDefault()
-            smoother.scrollTo(target, true, 'top 80px')
+            // Seção pinada: para no início do pin, senão o conteúdo fica 80px abaixo do centro.
+            const pinned =
+              target.hasAttribute('data-pinned-section') &&
+              window.matchMedia('(min-width: 1024px)').matches
+            smoother.scrollTo(target, true, pinned ? 'top top' : 'top 80px')
           }
           document.addEventListener('click', onAnchorClick)
 
@@ -54,9 +58,29 @@ export default function SmoothScrollProvider({children}: {children: React.ReactN
           if (document.fonts?.ready) document.fonts.ready.then(refresh)
           window.addEventListener('load', refresh)
 
+          // Qualquer mudança de altura depois disso (imagem lazy, troca de fonte)
+          // desloca o início dos pins lá embaixo: a seção presa ficava alguns px
+          // acima do topo. Recalcula quando a altura do conteúdo muda de fato.
+          const content = document.querySelector<HTMLElement>('#smooth-content')
+          let lastHeight = content?.offsetHeight ?? 0
+          let timer: ReturnType<typeof setTimeout> | undefined
+          const observer = new ResizeObserver(() => {
+            clearTimeout(timer)
+            timer = setTimeout(() => {
+              const h = content?.offsetHeight ?? 0
+              if (Math.abs(h - lastHeight) < 1) return
+              ScrollTrigger.refresh()
+              // o refresh recria os pin-spacers; guarda a altura já com eles
+              lastHeight = content?.offsetHeight ?? 0
+            }, 200)
+          })
+          if (content) observer.observe(content)
+
           return () => {
             document.removeEventListener('click', onAnchorClick)
             window.removeEventListener('load', refresh)
+            observer.disconnect()
+            clearTimeout(timer)
             smoother.kill()
           }
         },

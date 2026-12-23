@@ -32,7 +32,7 @@ export async function sendLeadNotification(lead: LeadPayload): Promise<void> {
   const origin = formatOrigin(lead.utm)
 
   const text = [
-    'Novo lead — LP Vendas Perfecting',
+    'Novo lead — LP App Presencial Perfecting',
     '',
     `Nome: ${lead.name}`,
     `Empresa: ${lead.company}`,
@@ -44,10 +44,10 @@ export async function sendLeadNotification(lead: LeadPayload): Promise<void> {
   const {error} = await resend.emails.send({
     from,
     to,
-    subject: `Novo lead LP — ${lead.name} (${lead.company})`,
+    subject: `Novo lead LP App Presencial — ${lead.name} (${lead.company})`,
     text,
     html: `
-      <h2>Novo lead — LP Vendas Perfecting</h2>
+      <h2>Novo lead — LP App Presencial Perfecting</h2>
       <p><strong>Nome:</strong> ${escapeHtml(lead.name)}</p>
       <p><strong>Empresa:</strong> ${escapeHtml(lead.company)}</p>
       <p><strong>WhatsApp:</strong> ${escapeHtml(lead.phone)}</p>

@@ -4,32 +4,23 @@ import {useRef} from 'react'
 import {gsap, useGSAP} from '@/lib/gsap'
 import SectionLabel from '@/components/ui/SectionLabel'
 
-// Seção 3 — par ❌ (sem prática) / ✅ (com Perfecting).
-// NOTE: o 1º item veio corrompido na copy original; reconstruído como par coerente.
+// O problema: o jeito atual (o gestor ao lado do vendedor) contra o app.
 const pairs = [
   {
-    bad: 'Vendedor aprende no cliente real, queimando leads',
-    good: 'Vendedor pratica antes. Chega mais rápido ao resultado',
+    bad: 'O gestor acompanha poucas visitas por semana',
+    good: 'As conversas elegíveis chegam até você',
   },
   {
-    bad: 'Gestor sobrecarregado com coaching manual',
-    good: 'Gestor tem dados e atua onde realmente gera receita',
+    bad: 'Feedback dias depois, de memória',
+    good: 'Feedback com o trecho exato da conversa',
   },
   {
-    bad: 'Execução inconsistente entre os reps',
-    good: 'Padrão de execução replicável para o time todo',
+    bad: 'Cada gerente cobra de um jeito',
+    good: 'O mesmo roteiro em todas as unidades',
   },
   {
-    bad: 'Você não sabe por que a conversão caiu',
-    good: 'Você enxerga exatamente onde a execução perdeu força',
-  },
-  {
-    bad: 'Ramp-up de meses. Receita esperando.',
-    good: '2× mais rápido para o vendedor chegar ao ritmo certo',
-  },
-  {
-    bad: 'Cada vendedor evolui (ou não) por conta própria',
-    good: 'Feedback estruturado após cada sessão de prática',
+    bad: 'Treino genérico, igual para todos',
+    good: 'Coaching que parte do que o vendedor disse',
   },
 ]
 
@@ -82,25 +73,27 @@ export default function ComparisonSection() {
   )
 
   return (
-    <section className="bg-parchment py-20 lg:py-0">
+    <section className="bg-parchment py-20 motion-safe:lg:py-0">
+      {/* Pinado (lg + motion): caixa com a altura exata da viewport e padding simétrico
+          igual à navbar (64px), para o conteúdo ficar centralizado na tela. */}
       <div
         ref={root}
-        className="container flex min-h-[auto] flex-col justify-center lg:min-h-screen lg:py-20"
+        className="container flex flex-col justify-center motion-safe:lg:h-svh motion-safe:lg:min-h-0 motion-safe:lg:py-16"
       >
-        <div className="mx-auto mb-8 max-w-2xl text-center lg:mb-10">
-          <SectionLabel>A escolha</SectionLabel>
-          <h2 className="mt-4 text-display-sm text-parchment-text">
-            Qual lado da operação você prefere estar?
+        <div className="mx-auto mb-8 max-w-3xl text-center lg:mb-[clamp(20px,4.8vh,40px)]">
+          <SectionLabel>O problema</SectionLabel>
+          <h2 className="mt-4 font-sans text-[length:clamp(32px,4.5vw,52px)] font-extrabold leading-[1.08] tracking-[-0.025em] text-parchment-text lg:text-[length:clamp(34px,min(4.5vw,6.2vh),52px)]">
+            Acompanhe muito mais conversas sem ir junto na visita
           </h2>
         </div>
 
         {/* cabeçalho das colunas (desktop) */}
         <div className="mx-auto hidden w-full max-w-4xl grid-cols-2 gap-4 px-1 pb-3 lg:grid">
           <span className="text-sm font-semibold uppercase tracking-wide text-parchment-text/40">
-            Sem prática estruturada
+            Hoje, com o gestor ao lado
           </span>
           <span className="text-sm font-semibold uppercase tracking-wide text-primary">
-            Com a Perfecting
+            Com o app da Perfecting
           </span>
         </div>
 
@@ -119,7 +112,7 @@ export default function ComparisonSection() {
               {/* ✅ */}
               <div
                 data-good
-                className="flex items-center gap-3 rounded-card border border-primary/25 bg-white px-5 py-4 shadow-[0_0_0_1px_rgba(46,99,205,calc(var(--lit,0)*0.15)),0_10px_30px_-12px_rgba(46,99,205,calc(var(--lit,0)*0.5))]"
+                className="flex items-center gap-3 rounded-card border border-primary/25 bg-white px-5 py-4 shadow-[0_0_0_1px_rgba(232,69,30,calc(var(--lit,0)*0.15)),0_10px_30px_-12px_rgba(232,69,30,calc(var(--lit,0)*0.4))]"
                 style={{['--lit' as string]: 0}}
               >
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/12 text-primary">

@@ -25,6 +25,8 @@
 
 @theme {
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  /* Display do hero (Anton, carregada em app/layout.tsx) */
+  --font-display: var(--font-anton), Impact, 'Arial Narrow', sans-serif;
 
   /* Fundos claros */
   --color-parchment: #ffffff;
@@ -40,11 +42,17 @@
   --color-chalk-muted: #7a778e;
   --color-citrine: #c4a83a;
 
+  /* Superfície escura (grafite do app de campo) */
+  --color-night: #1f1f1f;
+  --color-night-raised: #2a2a2a;
+  --color-night-text: #ffffff;
+  --color-night-muted: #b8b8b8;
+
   /* Marca */
-  --color-primary: #2e63cd;
-  --color-primary-hover: #1c4088;
-  --color-primary-glow: #6bb3ff;
-  --color-brand: #2e63cd;
+  --color-primary: #e8451e;
+  --color-primary-hover: #c2360f;
+  --color-primary-glow: #ff8025;
+  --color-brand: #e8451e;
 
   --color-btn-secondary-border: rgba(0, 0, 0, 0.12);
   --color-btn-secondary-border-dark: rgba(255, 255, 255, 0.2);
@@ -60,11 +68,12 @@
 
   --shadow-card: 0 2px 24px rgba(0, 0, 0, 0.12);
   --shadow-card-dark: 0 4px 32px rgba(0, 0, 0, 0.4);
-  --shadow-glow: 0 0 40px rgba(46, 99, 205, 0.25);
+  --shadow-glow: 0 0 40px rgba(232, 69, 30, 0.25);
   --shadow-layer: 0 35px 60px -15px rgba(0, 0, 0, 0.3);
 
   /* Raios — `rounded-card` depende deste token (config JS não é lido em Tailwind v4) */
   --radius-card: 12px;
+  --radius-frame: 24px;
 
   --default-transition-duration: 250ms;
 }
@@ -91,7 +100,7 @@
   border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 0.5rem;
   box-shadow:
-    0 2px 12px rgba(46, 99, 205, 0.35),
+    0 2px 12px rgba(232, 69, 30, 0.35),
     0 0 0 1px rgba(255, 255, 255, 0.08) inset;
   transition: --btn-primary-angle 0.6s ease, box-shadow 0.25s ease, border-color 0.2s ease, transform 0.15s ease;
 }
@@ -99,7 +108,7 @@
   --btn-primary-angle: 315deg;
   color: #fff;
   box-shadow:
-    0 8px 28px rgba(46, 99, 205, 0.5),
+    0 8px 28px rgba(232, 69, 30, 0.5),
     0 0 0 1px rgba(255, 255, 255, 0.15) inset;
   border-color: rgba(255, 255, 255, 0.5);
 }
@@ -168,7 +177,7 @@
 .input-field:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(46, 99, 205, 0.15);
+  box-shadow: 0 0 0 3px rgba(232, 69, 30, 0.15);
 }
 .label-field {
   font-size: 0.875rem;
@@ -197,12 +206,16 @@
 /* ------------------------------------------------------------------ */
 /* Tipografia utilitária — todos os títulos em Manrope (font-sans)     */
 /* ------------------------------------------------------------------ */
+/* H1 do hero: Anton em caixa alta, ~40px no mobile e ~136px no desktop
+   (mesma escala do hero de /coaching-de-campo no site). Só o hero usa. */
 .text-display {
-  font-family: var(--font-sans);
-  font-size: clamp(40px, 5vw, 88px);
-  line-height: 1.02;
-  letter-spacing: -0.03em;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  font-size: clamp(2.5rem, 0.44rem + 8.95vw, 8.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
 }
 .text-display-sm {
   font-family: var(--font-sans);
@@ -217,6 +230,49 @@
   line-height: 1;
   letter-spacing: -0.03em;
   font-weight: 700;
+}
+
+/* ------------------------------------------------------------------ */
+/* Hero: bloco laranja do título e faixas que correm                   */
+/* ------------------------------------------------------------------ */
+.bg-field-gradient {
+  background: linear-gradient(135deg, #e8432a 0%, #f2622a 50%, #ff8025 100%);
+}
+
+/* Faixa de fotos: a trilha leva as fotos duplicadas e anda -50%, um período
+   exato, então a emenda do loop não aparece. Só CSS, sem JS. */
+.campo-marquee {
+  /* As pontas derretem no fundo escuro em vez de cortarem a foto. */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+@keyframes campoMarquee {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+/* Faixa de logos: mesma lógica, velocidade por --marquee-dur. */
+@keyframes marqueeX {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .campo-marquee-track {
+    animation: campoMarquee 72s linear infinite;
+    will-change: transform;
+  }
+  .marquee-track {
+    animation: marqueeX var(--marquee-dur, 40s) linear infinite;
+    will-change: transform;
+  }
+}
+/* Paradas, as faixas continuam exploráveis na horizontal. */
+@media (prefers-reduced-motion: reduce) {
+  .campo-marquee,
+  .marquee {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--color-primary-glow) 45%, transparent) transparent;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -267,5 +323,49 @@ dialog#whatsapp-modal::backdrop {
   }
   dialog#whatsapp-modal[open].is-closing > div {
     animation: modal-fade-out 0.32s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Sugestão da IA (seção do gestor): borda de luz girando + halo       */
+/* ------------------------------------------------------------------ */
+@property --moment-glow-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+.moment-glow {
+  isolation: isolate;
+}
+.moment-glow::before,
+.moment-glow::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--moment-glow-angle),
+    #ff8025,
+    #ffd2b0 25%,
+    #e8432a 50%,
+    #ffb08a 75%,
+    #ff8025
+  );
+}
+.moment-glow::after {
+  inset: -6px;
+  filter: blur(16px);
+  opacity: 0.55;
+}
+@keyframes momentGlowSpin {
+  to {
+    --moment-glow-angle: 360deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .moment-glow::before,
+  .moment-glow::after {
+    animation: momentGlowSpin 4s linear infinite;
   }
 }

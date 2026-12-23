@@ -7,40 +7,36 @@ import CtaButton from '@/components/ui/CtaButton'
 
 const faqs = [
   {
-    q: 'O que é a Perfecting?',
-    a: 'A Perfecting é uma plataforma que acelera o resultado comercial de equipes de vendas. Ela transforma dados da operação, métodos de venda e metas comerciais em simulações de execução práticas, personalizadas e mensuráveis — com roleplay por voz, scorecards, rankings e dashboards de resultado.',
+    q: 'O que é gravado e quem controla a gravação?',
+    a: 'Só o atendimento. O vendedor inicia e encerra a gravação no próprio celular, e nada roda em segundo plano. A gravação fica ligada ao atendimento, ao vendedor e à unidade, para o feedback dele e do gestor.',
   },
   {
-    q: 'Como a Perfecting personaliza a experiência de cada vendedor?',
-    a: 'A plataforma usa o contexto comercial da sua empresa — oferta, objeções, perfil de cliente e metodologia — para criar cenários de execução únicos. O agente de IA adapta as simulações conforme o vendedor avança, focando nos gaps identificados em chamadas reais.',
+    q: 'O cliente precisa saber que está sendo gravado?',
+    a: 'Sim. Transparência com o cliente é princípio da Perfecting. A implantação inclui a orientação de aviso e consentimento no ponto de venda ou no início da conversa, definida com o jurídico da sua empresa.',
   },
   {
-    q: 'A solução funciona para times distribuídos?',
-    a: 'Sim. Toda a plataforma é 100% remota e assíncrona. Vendedores praticam quando e onde quiserem, e gestores acompanham a evolução em tempo real — independente de fuso horário ou localização.',
+    q: 'Isso não vira vigilância do time?',
+    a: 'O app é feito para desenvolver. O vendedor inicia e encerra a gravação, o feedback vai para ele e para o gestor, e o objetivo é orientar, nunca punir. Uma conversa difícil não define o profissional.',
   },
   {
-    q: 'Que tipo de prática o vendedor realiza?',
-    a: 'Roleplay com voz: o vendedor conversa com um agente de IA que simula o cliente. Após cada sessão, recebe feedback detalhado sobre clareza, escuta ativa, manejo de objeções e próximos passos — com scorecard e sugestões de execução.',
+    q: 'Preciso de algum equipamento?',
+    a: 'Não. Só o celular do vendedor, com o app da Perfecting. Hoje o app está disponível para Android.',
   },
   {
-    q: 'Como os gestores acompanham a evolução?',
-    a: 'Através de dashboards individuais e do time com métricas de engajamento, score médio por habilidade de execução, evolução histórica e gaps prioritários. É possível filtrar por rep, cenário ou período.',
+    q: 'Como o vendedor recebe o feedback?',
+    a: 'Logo depois do atendimento, no próprio app: o roteiro cumprido item por item, o tempo de fala e o trecho em que a venda travou. O gestor vê o mesmo resultado no painel do time e completa com a orientação dele.',
   },
   {
-    q: 'A plataforma substitui o gestor de vendas?',
-    a: 'Não. A Perfecting escala a capacidade do gestor. Em vez de depender de coaching manual para cada evolução, o gestor usa o tempo onde realmente gera receita — com dados concretos em mãos.',
+    q: 'Serve para visita e reunião, ou só para loja?',
+    a: 'Serve para qualquer conversa comercial presencial: balcão de loja, visita externa e reunião na sala do cliente. Os critérios são os do roteiro da sua operação.',
   },
   {
-    q: 'Quais metodologias comerciais podem ser usadas?',
-    a: 'SPIN Selling, MEDDIC, Challenger Sale, Sandler, ou qualquer metodologia customizada da empresa. A plataforma é agnóstica — você configura o contexto e ela estrutura os cenários de prática de acordo.',
+    q: 'Preciso gravar todas as visitas?',
+    a: 'Não. O app analisa as conversas elegíveis que o time grava, sempre com aviso ao cliente. O gestor acompanha muito mais negociações do que consegue presencialmente, sem deixar de ir a campo quando quiser.',
   },
   {
-    q: 'Quanto tempo leva para começar?',
-    a: 'Em até 48 horas após o onboarding, o time já pode iniciar as primeiras sessões de roleplay. A configuração inicial é feita em conjunto com a equipe da Perfecting e leva cerca de 2 horas.',
-  },
-  {
-    q: 'Como funciona a contratação?',
-    a: 'A Perfecting é contratada por assinatura, com planos baseados no número de usuários ativos. Oferecemos um período de piloto para validar resultados antes do compromisso de longo prazo. Fale com a gente para uma proposta customizada.',
+    q: 'Como começar?',
+    a: 'Agende uma demonstração. A gente entende a sua operação, monta o roteiro com você e mostra o app funcionando no seu time.',
   },
 ]
 
@@ -48,7 +44,7 @@ export default function FaqSection() {
   const [openIndex, setOpenIndex] = useState(0)
 
   return (
-    <section id="faq" className="scroll-mt-24 bg-parchment py-14 lg:py-20">
+    <section id="faq" className="scroll-mt-20 bg-parchment py-14 lg:py-20">
       <div className="container">
         <div className="mx-auto max-w-[720px]">
           <div className="mb-8 text-center lg:mb-10">
